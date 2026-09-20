@@ -41,11 +41,15 @@ public class SecurityConfig {
         http.csrf((csrf) -> csrf.disable());
         http.authorizeHttpRequests((authorize) -> authorize
                 .requestMatchers("/error/**").permitAll()
+
+                .requestMatchers("/api/admin/**", "/admin/**")
+                .hasRole("ADMIN")
+
                 .requestMatchers(
+                        "/api/reservations/**",
+                        "/api/vaccine-reservations/**",
+                        "/api/vaccine-schedules/*/reservations",
                         "/myPage",
-                        "/api/getMyReservation",
-                        "/api/create_reservation",
-                        "/api/reservations/*/cancel",
                         "/reservation/success/*",
                         "/vaccines/schedules/*/reserve",
                         "/vaccines/reservation/success/*",
@@ -54,18 +58,20 @@ public class SecurityConfig {
                         "/myPage/reservations/*/change"
                 ).hasRole("USER")
 
-                .requestMatchers("/admin/**")
-                .hasRole("ADMIN")
                 .requestMatchers(
                         "/",
                         "/login",
-                        "/api/login/jwt",
-                        "/api/registerPage",
-                        "/api/register",
+                        "/registerPage",
+                        "/register",
+                        "/api/auth/tokens",
+                        "/api/members",
                         "/api/departments",
                         "/api/departments/*/doctors",
-                        "/api/doctors/detail/*",
-                        "/api/doctors/detail/*/available-times",
+                        "/api/doctors",
+                        "/api/doctors/*",
+                        "/api/doctors/*/reservation-slots",
+                        "/api/vaccines",
+                        "/doctors/detail/*",
                         "/doctors/search",
                         "/vaccines",
                         "/images/**",
@@ -81,8 +87,6 @@ public class SecurityConfig {
                         "/cafe/**",
                         "/dau/**"
                 ).permitAll()
-
-
 
                 .anyRequest().authenticated()
         ).exceptionHandling(exception -> exception

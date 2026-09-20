@@ -1,51 +1,31 @@
 package com.myportfolio.hospitalreservation.doctor.controller;
 
-import com.myportfolio.hospitalreservation.doctor.service.DoctorsService;
-import com.myportfolio.hospitalreservation.doctor.dto.DoctorListResponseDTO;
 import com.myportfolio.hospitalreservation.doctor.dto.DoctorSearchResponseDTO;
-import com.myportfolio.hospitalreservation.reservation.service.ReservationService;
-import com.myportfolio.hospitalreservation.reservation.domain.ReservationStatus;
-import com.myportfolio.hospitalreservation.reservation.domain.Reservations;
+import com.myportfolio.hospitalreservation.doctor.service.DoctorsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional;
 
 @Controller
 @RequiredArgsConstructor
 public class DoctorsController {
     private final DoctorsService doctorsService;
-    private final ReservationService reservationService;
+
     @GetMapping("/")
-    String mainPage(){
+    String mainPage() {
         return "main.html";
-
     }
 
-    @GetMapping("/api/departments/{departmentId}/doctors")
-    @ResponseBody
-    List<DoctorListResponseDTO> doctors(@PathVariable Long departmentId){
-        return doctorsService.findAllDoctor(departmentId);
-
-
-    }
     @GetMapping("/doctors/detail/{doctorId}")
-    String doctorDetailPage(@PathVariable Long doctorId, Model model){
-
+    String doctorDetailPage(@PathVariable Long doctorId, Model model) {
         var doctor = doctorsService.findDoctorById(doctorId);
-        model.addAttribute("doctor",doctor);
-
-
+        model.addAttribute("doctor", doctor);
         return "detail.html";
-
-
-
-
     }
 
     @GetMapping("/doctors/search")
@@ -61,6 +41,4 @@ public class DoctorsController {
 
         return "doctorSearch.html";
     }
-
-
 }

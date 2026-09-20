@@ -1,24 +1,33 @@
 package com.myportfolio.hospitalreservation.reservation.admin.controller;
 
 import com.myportfolio.hospitalreservation.reservation.admin.service.ReservationAdminService;
-import com.myportfolio.hospitalreservation.reservation.repository.ReservationRepository;
-import com.myportfolio.hospitalreservation.reservation.service.ReservationService;
+import com.myportfolio.hospitalreservation.reservation.domain.ReservationStatus;
+import com.myportfolio.hospitalreservation.reservation.dto.ReservationStatusUpdateRequestDTO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-
-@Controller
+@RestController
 @RequiredArgsConstructor
-@RequestMapping("/admin/reservations")
+@RequestMapping("/api/admin/reservations")
 public class ReservationAdminController {
+
     private final ReservationAdminService reservationAdminService;
 
-    @PatchMapping("/{reservationId}/complete")
-    public void completeReservation(
-            @PathVariable Long reservationId
+    @PatchMapping("/{reservationId}/status")
+    public ResponseEntity<Void> updateStatus(
+            @PathVariable Long reservationId,
+            @RequestBody ReservationStatusUpdateRequestDTO request
     ) {
+        if (request.getStatus() != ReservationStatus.COMPLETED) {
+            throw new IllegalArgumentException("status는 COMPLETED만 허용됩니다.");
+        }
+
         reservationAdminService.completeReservation(reservationId);
+        return ResponseEntity.noContent().build();
     }
 }
