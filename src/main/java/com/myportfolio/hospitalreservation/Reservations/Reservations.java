@@ -1,6 +1,7 @@
 package com.myportfolio.hospitalreservation.Reservations;
 
 import com.myportfolio.hospitalreservation.Doctors.Doctors;
+import com.myportfolio.hospitalreservation.Members.Members;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,13 +15,8 @@ import java.time.LocalTime;
 @Setter
 @Table(
         name = "reservation",
-        schema = "hospitalreservation",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "unique_doctor_date_time",
-                        columnNames = {"doctor_id", "reservation_date", "reservation_time"}
-                )
-        }
+        schema = "hospitalreservation"
+
 )
 public class Reservations {
 
@@ -33,6 +29,10 @@ public class Reservations {
     @JoinColumn(name = "doctor_id", nullable = false)
     private Doctors doctor;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id", nullable = false)
+    private Members member;
+
     @Column(name = "reservation_date", nullable = false)
     private LocalDate reservationDate;
 
@@ -44,6 +44,9 @@ public class Reservations {
 
     @Enumerated(EnumType.STRING)
     private ReservationStatus status;
+
+    @Version
+    private Long version;
 
     @PrePersist //기존에 있던 객체를 수정하는 거 말고 새 객체가 insert되기 전에 밑에 있는 코드 실행해주세요
     public void setCreatedAt() {

@@ -2,5 +2,7 @@ package com.myportfolio.hospitalreservation.Reservations;
 
 public enum ReservationStatus {
     RESERVED,
-    CANCELLED
+    CANCELLED,
+    COMPLETED,
+    NO_SHOW
 }

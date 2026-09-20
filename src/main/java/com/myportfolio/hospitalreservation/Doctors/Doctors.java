@@ -18,11 +18,14 @@ public class Doctors {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private Integer departmentsId;
-    private String department;
+    private Long departmentsId;
+    private String department; //중복발생
     private String specialty;
     private String description;
     private String imageUrl;
+
+    @Enumerated(EnumType.STRING)
+    private DoctorsStatus status;
 
 
 }

@@ -1,5 +1,7 @@
 package com.myportfolio.hospitalreservation.Doctors;
 
+import com.myportfolio.hospitalreservation.Doctors.DTO.DoctorListResponseDTO;
+import com.myportfolio.hospitalreservation.Doctors.DTO.DoctorSearchResponseDTO;
 import com.myportfolio.hospitalreservation.Reservations.ReservationService;
 import com.myportfolio.hospitalreservation.Reservations.ReservationStatus;
 import com.myportfolio.hospitalreservation.Reservations.Reservations;
@@ -26,16 +28,16 @@ public class DoctorsController {
 
     @GetMapping("/api/departments/{departmentId}/doctors")
     @ResponseBody
-    List<Doctors> doctors(@PathVariable Long departmentId){
+    List<DoctorListResponseDTO> doctors(@PathVariable Long departmentId){
         return doctorsService.findAllDoctor(departmentId);
 
 
     }
-    @GetMapping("/api/doctors/detail/{doctorId}")
+    @GetMapping("/doctors/detail/{doctorId}")
     String doctorDetailPage(@PathVariable Long doctorId, Model model){
 
         var doctor = doctorsService.findDoctorById(doctorId);
-        model.addAttribute("doctor",doctor.get());
+        model.addAttribute("doctor",doctor);
 
 
         return "detail.html";
@@ -43,6 +45,20 @@ public class DoctorsController {
 
 
 
+    }
+
+    @GetMapping("/doctors/search")
+    public String searchDoctors(
+            @RequestParam String keyword,
+            Model model
+    ) {
+        List<DoctorSearchResponseDTO> doctors =
+                doctorsService.searchDoctorsByName(keyword);
+
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("doctors", doctors);
+
+        return "doctorSearch.html";
     }
 
 
