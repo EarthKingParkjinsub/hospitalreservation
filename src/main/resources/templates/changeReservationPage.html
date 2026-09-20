@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>예약 변경 | 병원 예약 서비스</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/css/nav.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, "Noto Sans KR", sans-serif;
+            background: #f4f8fb;
+            color: #222;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            padding: 40px 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .top-bar h1 {
+            font-size: 32px;
+            color: #123;
+        }
+
+        .home-link {
+            color: #1683e8;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .home-link:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0, 80, 160, 0.12);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 18px;
+            color: #123;
+        }
+
+        .current-info {
+            border: 1px solid #dce8f3;
+            border-radius: 16px;
+            padding: 20px;
+            background: #fbfdff;
+            line-height: 1.8;
+            font-size: 15px;
+            color: #444;
+        }
+
+        .doctor-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: #123;
+            margin-bottom: 8px;
+        }
+
+        .date-area {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-area label {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .date-area input {
+            height: 44px;
+            border: 1px solid #d6e0ea;
+            border-radius: 12px;
+            padding: 0 14px;
+            font-size: 15px;
+            outline: none;
+            background: #fbfdff;
+        }
+
+        .date-area input:focus {
+            border-color: #1683e8;
+            box-shadow: 0 0 0 3px rgba(22, 131, 232, 0.12);
+            background: #ffffff;
+        }
+
+        .search-btn {
+            height: 44px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 12px;
+            background: #1683e8;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background: #0f6fc7;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .time-option input {
+            display: none;
+        }
+
+        .time-card {
+            display: block;
+            text-align: center;
+            padding: 14px 10px;
+            border-radius: 14px;
+            border: 1px solid #d6e0ea;
+            background: #fbfdff;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .time-option input:checked + .time-card {
+            background: #1683e8;
+            color: white;
+            border-color: #1683e8;
+        }
+
+        .time-card:hover {
+            border-color: #1683e8;
+        }
+
+        .time-card.disabled {
+            background: #f1f3f5;
+            color: #999;
+            cursor: not-allowed;
+            border-color: #e0e0e0;
+        }
+
+        .badge {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.current {
+            color: #1683e8;
+        }
+
+        .time-option input:checked + .time-card .badge.current {
+            color: white;
+        }
+
+        .badge.reserved {
+            color: #e03131;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 24px;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #1683e8;
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #0f6fc7;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 16px;
+            color: #555;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        .notice {
+            margin-top: 12px;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{nav :: nav}"></div>
+
+<div class="page-wrapper">
+    <div class="container">
+
+        <div class="top-bar">
+            <h1>예약 변경</h1>
+            <a href="/myPage" class="home-link">마이페이지로 돌아가기</a>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">현재 예약 정보</h2>
+
+            <div class="current-info">
+                <div class="doctor-name">
+                    <span th:text="${doctor.name}">의사 이름</span> 선생님
+                </div>
+
+                <div>
+                    진료과:
+                    <span th:text="${doctor.department}">진료과</span>
+                </div>
+
+                <div>
+                    현재 예약 날짜:
+                    <span th:text="${reservation.reservationDate}">2026-06-01</span>
+                </div>
+
+                <div>
+                    현재 예약 시간:
+                    <span th:text="${#temporals.format(reservation.reservationTime, 'HH:mm')}">14:00</span>
+                </div>
+
+                <div>
+                    예약 번호:
+                    <span th:text="${reservation.id}">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">변경할 날짜 선택</h2>
+
+            <form
+                    th:action="@{/myPage/reservations/{reservationId}/change(reservationId=${reservation.id})}"
+                    method="get"
+                    class="date-area"
+            >
+                <label for="date">예약 날짜</label>
+
+                <input
+                        type="date"
+                        id="date"
+                        name="date"
+                        th:value="${selectedDate}"
+                        required
+                >
+
+                <button type="submit" class="search-btn">시간 조회</button>
+            </form>
+
+            <p class="notice">
+                예약 변경은 같은 선생님 안에서 날짜와 시간만 변경할 수 있습니다.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">변경할 시간 선택</h2>
+
+            <form
+                    th:action="@{/myPage/reservations/{reservationId}/change(reservationId=${reservation.id})}"
+                    method="post"
+                    onsubmit="return confirm('선택한 날짜와 시간으로 예약을 변경하시겠습니까?');"
+            >
+                <input type="hidden" name="_method" value="patch">
+                <input type="hidden" name="reservationDate" th:value="${selectedDate}">
+
+                <div class="time-grid">
+
+                    <div th:each="time : ${allTimes}" class="time-option">
+
+                        <label
+                                th:if="${!#lists.contains(reservedTimes, time)}"
+                                class="time-option"
+                        >
+                            <input
+                                    type="radio"
+                                    name="reservationTime"
+                                    th:value="${#temporals.format(time, 'HH:mm')}"
+                                    th:checked="${selectedDate.equals(reservation.reservationDate) and time.equals(reservation.reservationTime)}"
+                                    required
+                            >
+
+                            <span class="time-card">
+                                <span th:text="${#temporals.format(time, 'HH:mm')}">09:00</span>
+
+                                <span
+                                        class="badge current"
+                                        th:if="${selectedDate.equals(reservation.reservationDate) and time.equals(reservation.reservationTime)}"
+                                >
+                                    현재 예약
+                                </span>
+                            </span>
+                        </label>
+
+                        <div
+                                th:if="${#lists.contains(reservedTimes, time)}"
+                                class="time-card disabled"
+                        >
+                            <span th:text="${#temporals.format(time, 'HH:mm')}">09:00</span>
+                            <span class="badge reserved">예약 불가</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn">예약 변경하기</button>
+            </form>
+
+            <a th:href="@{/myPage(date=${reservation.reservationDate})}" class="back-btn">
+                변경하지 않고 돌아가기
+            </a>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -150,8 +150,10 @@
             background-color: #d1d5db;
         }
     </style>
+    <link rel="stylesheet" href="/css/nav.css">
 </head>
 <body>
+<div th:replace="~{nav :: nav}"></div>
 
 <div class="container">
 
@@ -318,7 +320,7 @@
         return time.substring(0, 5);
     }
 
-    function submitReservation() {
+    async function submitReservation() {
         const reservationDate = document.getElementById("reservationDate").value;
 
         if (!reservationDate) {
@@ -331,31 +333,39 @@
             return;
         }
 
-        fetch("/api/create_reservation", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                doctorId: doctorId,
-                reservationDate: reservationDate,
-                reservationTime: selectedTime + ":00"
-            })
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("예약 실패");
+        try {
+            const response = await fetch("/api/create_reservation", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    doctorId: doctorId,
+                    reservationDate: reservationDate,
+                    reservationTime: selectedTime + ":00"
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                alert(data.message || "로그인이 필요합니다.");
+                location.href = "/login";
+                return;
             }
-            return response.json();
-        })
-        .then(data => {
-            alert("예약이 완료되었습니다.");
+
+            if (!response.ok) {
+                alert(data.message || "예약 실패");
+                return;
+            }
+
+            alert(data.message || "예약이 완료되었습니다.");
             location.href = `/reservation/success/${data.reservationId}`;
-        })
-        .catch(error => {
+
+        } catch (error) {
             console.error(error);
             alert("예약 중 오류가 발생했습니다.");
-        });
+        }
     }
 </script>
 

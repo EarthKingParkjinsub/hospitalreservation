@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>예방접종 예약</title>
+    <link rel="stylesheet" href="/css/nav.css">
+
+    <style>
+        body {
+            font-family: Arial, "Noto Sans KR", sans-serif;
+            background-color: #f5f7fa;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            margin-bottom: 10px;
+            color: #111827;
+        }
+
+        .page-desc {
+            margin-bottom: 28px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .vaccine-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .vaccine-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .vaccine-name {
+            font-size: 23px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .vaccine-desc {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .price-badge {
+            height: fit-content;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .schedule-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #111827;
+            margin-top: 22px;
+            margin-bottom: 12px;
+        }
+
+        .schedule-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .schedule-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            background: #fbfdff;
+            padding: 16px;
+        }
+
+        .schedule-date {
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .stock {
+            color: #4b5563;
+            margin-bottom: 14px;
+        }
+
+        .stock.closed {
+            color: #dc2626;
+            font-weight: 800;
+        }
+
+        .reserve-btn {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 11px;
+            background: #2563eb;
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .reserve-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .reserve-btn:disabled {
+            background: #d1d5db;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .empty-message {
+            color: #6b7280;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        @media (max-width: 700px) {
+            .vaccine-header {
+                flex-direction: column;
+            }
+
+            .schedule-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{nav :: nav}"></div>
+
+<div class="container">
+    <h1 class="page-title">예방접종 예약</h1>
+    <p class="page-desc">
+        접종 가능한 날짜의 잔여 수량을 확인하고 예약할 수 있습니다.<br>
+        백신 재고는 날짜별로 관리되며, 동시에 여러 명이 예약해도 잔여 수량을 초과하지 않도록 처리됩니다.
+    </p>
+
+    <div th:if="${#lists.isEmpty(vaccines)}" class="empty-message">
+        등록된 백신 정보가 없습니다.
+    </div>
+
+    <div th:each="vaccine : ${vaccines}" class="vaccine-card">
+        <div class="vaccine-header">
+            <div>
+                <div class="vaccine-name" th:text="${vaccine.name}">독감 백신</div>
+                <div class="vaccine-desc" th:text="${vaccine.description}">
+                    인플루엔자 예방을 위한 계절성 예방접종입니다.
+                </div>
+            </div>
+            <div class="price-badge">
+                <span th:text="${#numbers.formatInteger(vaccine.price, 0, 'COMMA')}">30,000</span>원
+            </div>
+        </div>
+
+        <div class="schedule-title">접종 가능 날짜</div>
+
+        <div th:if="${#lists.isEmpty(vaccine.schedules)}" class="empty-message">
+            현재 예약 가능한 일정이 없습니다.
+        </div>
+
+        <div class="schedule-list" th:if="${!#lists.isEmpty(vaccine.schedules)}">
+            <div th:each="schedule : ${vaccine.schedules}" class="schedule-item">
+                <div class="schedule-date" th:text="${schedule.vaccinationDate}">2026-10-01</div>
+
+                <div class="stock" th:classappend="${schedule.closed} ? ' closed' : ''">
+                    <span th:if="${!schedule.closed}">
+                        잔여 수량: <span th:text="${schedule.stock}">10</span>개
+                    </span>
+                    <span th:if="${schedule.closed}">마감</span>
+                </div>
+
+                <form th:action="@{/vaccines/schedules/{scheduleId}/reserve(scheduleId=${schedule.scheduleId})}"
+                      method="post"
+                      onsubmit="return confirm('해당 날짜로 예방접종을 예약하시겠습니까?');">
+                    <button class="reserve-btn" type="submit" th:disabled="${schedule.closed}">
+                        예약하기
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

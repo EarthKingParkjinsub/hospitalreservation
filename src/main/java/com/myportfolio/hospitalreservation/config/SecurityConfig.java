@@ -1,6 +1,6 @@
 package com.myportfolio.hospitalreservation.config;
 
-import com.myportfolio.hospitalreservation.JwtFilter;
+import com.myportfolio.hospitalreservation.security.JwtFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

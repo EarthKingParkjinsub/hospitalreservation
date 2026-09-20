@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지 | 병원 예약 서비스</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/css/nav.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, "Noto Sans KR", sans-serif;
+            background: #f4f8fb;
+            color: #222;
+        }
+        .change-btn {
+            display: inline-block;
+            margin-top: 14px;
+            margin-right: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: #1683e8;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .change-btn:hover {
+            background: #0f6fc7;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            padding: 40px 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .top-bar h1 {
+            font-size: 32px;
+            color: #123;
+        }
+
+        .home-link {
+            color: #1683e8;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .home-link:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0, 80, 160, 0.12);
+            margin-bottom: 24px;
+        }
+
+        .date-area {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-area label {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .date-area input {
+            height: 44px;
+            border: 1px solid #d6e0ea;
+            border-radius: 12px;
+            padding: 0 14px;
+            font-size: 15px;
+            outline: none;
+            background: #fbfdff;
+        }
+
+        .date-area input:focus {
+            border-color: #1683e8;
+            box-shadow: 0 0 0 3px rgba(22, 131, 232, 0.12);
+            background: #ffffff;
+        }
+
+        .search-btn {
+            height: 44px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 12px;
+            background: #1683e8;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background: #0f6fc7;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 18px;
+            color: #123;
+        }
+
+        .reservation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .reservation-item {
+            border: 1px solid #dce8f3;
+            border-radius: 16px;
+            padding: 20px;
+            background: #fbfdff;
+        }
+
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .doctor-name {
+            font-size: 19px;
+            font-weight: 800;
+            color: #123;
+        }
+
+        .reservation-info {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status.reserved {
+            background: #eefaf3;
+            color: #1b8a4b;
+            border: 1px solid #b7ebc9;
+        }
+
+        .status.cancelled {
+            background: #fff1f1;
+            color: #e03131;
+            border: 1px solid #ffc9c9;
+        }
+
+        .message {
+            text-align: center;
+            padding: 30px 10px;
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        .cancel-btn {
+            margin-top: 14px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            background: #e03131;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cancel-btn:hover {
+            background: #c92a2a;
+        }
+
+        @media (max-width: 600px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .reservation-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{nav :: nav}"></div>
+
+<div class="page-wrapper">
+    <div class="container">
+
+        <div class="top-bar">
+            <h1>마이페이지</h1>
+            <a href="/" class="home-link">메인으로 돌아가기</a>
+        </div>
+
+        <div class="card">
+            <form action="/myPage" method="get" class="date-area">
+                <label for="reservationDate">예약 날짜</label>
+
+                <input
+                        type="date"
+                        id="reservationDate"
+                        name="date"
+                        th:value="${selectedDate}"
+                >
+
+                <button type="submit" class="search-btn">조회</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">내 예약 목록</h2>
+
+            <div class="reservation-list">
+
+                <div th:if="${#lists.isEmpty(reservations)}" class="message">
+                    해당 날짜에 예약이 없습니다.
+                </div>
+
+                <div th:each="reservation : ${reservations}" class="reservation-item">
+
+                    <div class="reservation-header">
+                        <div>
+                            <div class="doctor-name">
+                                <span th:text="${reservation.doctorName}">의사 이름</span> 선생님
+                            </div>
+
+                            <div class="reservation-info"
+                                 th:text="${reservation.department}">
+                                진료과
+                            </div>
+                        </div>
+
+                        <div
+                                class="status"
+                                th:classappend="${reservation.status == 'RESERVED'} ? ' reserved' : ' cancelled'"
+                                th:text="${reservation.status == 'RESERVED'} ? '예약 완료' : '예약 취소됨'">
+                            예약 상태
+                        </div>
+                    </div>
+
+                    <div class="reservation-info">
+                        <div>
+                            환자명:
+                            <span th:text="${reservation.displayName}">환자명</span>
+                        </div>
+
+                        <div>
+                            예약 날짜:
+                            <span th:text="${reservation.reservationDate}">예약 날짜</span>
+                        </div>
+
+                        <div>
+                            예약 시간:
+                            <span th:text="${reservation.reservationTime}">예약 시간</span>
+                        </div>
+
+                        <div>
+                            예약 번호:
+                            <span th:text="${reservation.reservationId}">예약 번호</span>
+                        </div>
+                    </div>
+
+                    <form
+                            th:if="${reservation.status == 'RESERVED'}"
+                            th:action="@{/myPage/reservations/{reservationId}/cancel(reservationId=${reservation.reservationId})}"
+                            method="post"
+                            onsubmit="return confirm('예약을 취소하시겠습니까?');"
+                    >
+                        <input type="hidden" name="_method" value="patch">
+                        <input type="hidden" name="date" th:value="${selectedDate}">
+
+                        <button type="submit" class="cancel-btn">예약 취소</button>
+                        <a
+                                th:if="${reservation.status == 'RESERVED'}"
+                                th:href="@{/myPage/reservations/{reservationId}/change(reservationId=${reservation.reservationId})}"
+                                class="change-btn"
+                        >
+                            예약 변경
+                        </a>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">내 예방접종 예약 목록</h2>
+
+            <div class="reservation-list">
+
+                <div th:if="${#lists.isEmpty(vaccineReservations)}" class="message">
+                    해당 날짜에 예방접종 예약이 없습니다.
+                </div>
+
+                <div th:each="vaccineReservation : ${vaccineReservations}" class="reservation-item">
+
+                    <div class="reservation-header">
+                        <div>
+                            <div class="doctor-name" th:text="${vaccineReservation.vaccineName}">
+                                독감 백신
+                            </div>
+
+                            <div class="reservation-info">
+                                예방접종 예약
+                            </div>
+                        </div>
+
+                        <div
+                                class="status"
+                                th:classappend="${vaccineReservation.status == 'RESERVED'} ? ' reserved' : ' cancelled'"
+                                th:text="${vaccineReservation.status == 'RESERVED'} ? '예약 완료' : '예약 취소됨'">
+                            예약 상태
+                        </div>
+                    </div>
+
+                    <div class="reservation-info">
+                        <div>
+                            접종 예정일:
+                            <span th:text="${vaccineReservation.vaccinationDate}">접종 날짜</span>
+                        </div>
+
+                        <div>
+                            가격:
+                            <span th:text="${#numbers.formatInteger(vaccineReservation.price, 0, 'COMMA')} + '원'">30,000원</span>
+                        </div>
+
+                        <div>
+                            예약 번호:
+                            <span th:text="${vaccineReservation.reservationId}">예약 번호</span>
+                        </div>
+                    </div>
+
+                    <form
+                            th:if="${vaccineReservation.status == 'RESERVED'}"
+                            th:action="@{/myPage/vaccine-reservations/{reservationId}/cancel(reservationId=${vaccineReservation.reservationId})}"
+                            method="post"
+                            onsubmit="return confirm('예방접종 예약을 취소하시겠습니까?');"
+                    >
+                        <input type="hidden" name="_method" value="patch">
+                        <input type="hidden" name="date" th:value="${selectedDate}">
+
+                        <button type="submit" class="cancel-btn">예방접종 예약 취소</button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

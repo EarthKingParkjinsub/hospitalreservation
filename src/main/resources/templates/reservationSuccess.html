@@ -61,8 +61,10 @@
             background-color: #1d4ed8;
         }
     </style>
+    <link rel="stylesheet" href="/css/nav.css">
 </head>
 <body>
+<div th:replace="~{nav :: nav}"></div>
 
 <div class="container">
     <h1>예약이 완료되었습니다</h1>
@@ -70,12 +72,12 @@
     <div class="info-box">
         <div class="info-row">
             <span class="label">담당 의사:</span>
-            <span th:text="${reservation.doctor.name} + ' 선생님'">김민수 선생님</span>
+            <span th:text="${reservation.doctorName} + ' 선생님'">김민수 선생님</span>
         </div>
 
         <div class="info-row">
             <span class="label">진료과:</span>
-            <span th:text="${reservation.doctor.department}">내과</span>
+            <span th:text="${reservation.department}">내과</span>
         </div>
 
         <div class="info-row">

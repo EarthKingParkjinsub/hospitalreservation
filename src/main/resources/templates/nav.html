@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="nav" class="navbar">
+    <div class="nav-container">
+
+        <!-- 왼쪽 로고 -->
+        <div class="nav-left">
+            <a href="/" class="nav-logo">병원예약</a>
+        </div>
+
+        <!-- 가운데 검색창 -->
+        <div class="nav-center">
+            <form action="/doctors/search" method="get" class="nav-search-form">
+                <input
+                        type="text"
+                        name="keyword"
+                        class="nav-search-input"
+                        placeholder="선생님 이름 검색"
+                        required
+                >
+                <button type="submit" class="nav-search-button">검색</button>
+            </form>
+        </div>
+
+        <!-- 오른쪽 메뉴 -->
+        <div class="nav-right">
+            <a href="/">홈</a>
+            <a href="/vaccines">예방접종</a>
+            <a href="/myPage">마이페이지</a>
+            <a href="/login">로그인</a>
+            <a href="/api/registerPage">회원가입</a>
+        </div>
+
+    </div>
+</nav>
+
+</body>
+</html>

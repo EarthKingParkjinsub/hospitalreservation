@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>예약 충돌</title>
+</head>
+<body>
+<h2>예약할 수 없습니다.</h2>
+
+<p th:text="${message}">이미 예약된 시간입니다.</p>
+
+<a href="javascript:history.back()">이전 페이지로 돌아가기</a>
+</body>
+</html>

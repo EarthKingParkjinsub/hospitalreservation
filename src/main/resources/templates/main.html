@@ -80,8 +80,10 @@
           color: #555;
         }
     </style>
+    <link rel="stylesheet" href="/css/nav.css">
 </head>
 <body>
+<div th:replace="~{nav :: nav}"></div>
 <div class="container">
     <h1>진료과별 의사 조회</h1>
 
@@ -103,50 +105,61 @@
 
 <script>
     function getDoctorsByDepartment() {
-      const departmentId = document.getElementById("departmentSelect").value;
-      const doctorList = document.getElementById("doctorList");
+        const departmentId = document.getElementById("departmentSelect").value;
+        const doctorList = document.getElementById("doctorList");
 
-      if (!departmentId) {
-        alert("진료과를 선택해주세요.");
-        return;
-      }
-
-      fetch(`/api/departments/${departmentId}/doctors`, {
-        method: "GET"
-      })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error("의사 목록 조회 실패");
-          }
-          return response.json();
-        })
-        .then(doctors => {
-          doctorList.innerHTML = "";
-
-          if (doctors.length === 0) {
-            doctorList.innerHTML = "<p>해당 진료과에 등록된 의사가 없습니다.</p>";
+        if (!departmentId) {
+            alert("진료과를 선택해주세요.");
             return;
-          }
+        }
 
-          doctors.forEach(doctor => {
-            const doctorCard = document.createElement("div");
-            doctorCard.className = "doctor-card";
+        doctorList.innerHTML = "<p>의사 목록을 불러오는 중입니다.</p>";
 
-            doctorCard.innerHTML = `
-              <div class="doctor-name">${doctor.name} 선생님</div>
-              <div class="doctor-desc">${doctor.specialty || "설명 없음"}</div>
-            `;
-            doctorCard.addEventListener("click", () => {
-              location.href = `/api/doctors/detail/${doctor.id}`;
-            });
-
-            doctorList.appendChild(doctorCard);
-          });
+        fetch(`/api/departments/${departmentId}/doctors`, {
+            method: "GET"
         })
-        .catch(error => {
-          console.error(error);
-          doctorList.innerHTML = "<p>의사 목록을 불러오는 중 오류가 발생했습니다.</p>";
-        });
+            .then(async response => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "의사 목록 조회 실패");
+                }
+
+                return data;
+            })
+            .then(doctors => {
+                doctorList.innerHTML = "";
+
+                if (doctors.length === 0) {
+                    doctorList.innerHTML = "<p>해당 진료과에 등록된 의사가 없습니다.</p>";
+                    return;
+                }
+
+                doctors.forEach(doctor => {
+                    const doctorCard = document.createElement("div");
+                    doctorCard.className = "doctor-card";
+
+                    doctorCard.innerHTML = `
+                        <div class="doctor-name">${doctor.name} 선생님</div>
+                        <div class="doctor-desc">${doctor.specialty || "설명 없음"}</div>
+                    `;
+
+                    doctorCard.addEventListener("click", () => {
+                        location.href = `/doctors/detail/${doctor.id}`;
+                    });
+
+                    doctorList.appendChild(doctorCard);
+                });
+            })
+            .catch(error => {
+                console.error(error);
+
+                doctorList.innerHTML = `
+                    <p style="color: red; font-weight: bold;">
+                        ${error.message}
+                    </p>
+                `;
+            });
     }
 </script>
 
